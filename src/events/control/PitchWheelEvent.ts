@@ -81,4 +81,31 @@ export default class PitchWheelEvent extends ControlEvent
 		else
 			this.value = Math.round((floating + 1) * 0x2000);
 	}
+
+	semitones(range: number, amount?: number): this | number
+	{
+		if(range <= 0)
+			throw new RangeError("Invalid bend range");
+
+		if(arguments.length === 1)
+		{
+			// NB: Pitch bend is a linear interpolation across the bend range (set via the RPN
+			// Pitch Bend Sensitivity messages), not a logarithmic/exponential one - `amount` is
+			// already the -1..+1 fraction of that range, so scaling by `range` gives semitones.
+			return (this.amount as number) * range;
+		}
+		else if(arguments.length === 2)
+		{
+			if(amount! < -range || amount! > range)
+				throw new RangeError("Semitones out of specified bend range");
+
+			this.amount = amount! / range;
+
+			return this;
+		}
+
+		throw new Error("Unexpected arguments");
+	}
+
+
 }

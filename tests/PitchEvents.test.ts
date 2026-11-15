@@ -61,6 +61,91 @@ test("Bend range factory produces expected coarse data entry with only semitones
 
 });
 
+// NB: `amount` is only exactly invertible for positive values (see PitchWheelEvent.amount) -
+// for zero/negative values its 14-bit encoding has a fixed bias of up to 3/0x3FFF, so
+// semitone comparisons derived from it need a tolerance of that bias scaled by the range.
+const AMOUNT_BIAS = 3 / 0x3FFF;
+
+test("Semitones getter returns zero for centered wheel", () => {
+
+    const range = 2;
+    const event = new PitchWheelEvent(0, 0);
+
+    expect(Math.abs(event.semitones(range) as number)).toBeLessThanOrEqual(AMOUNT_BIAS * range);
+
+});
+
+test("Semitones getter scales amount linearly by range", () => {
+
+    const range = 12;
+    const delta = 0.005;
+
+    const up = new PitchWheelEvent(0, 0, 0.5);
+    expect(Math.abs((up.semitones(range) as number) - 6)).toBeLessThanOrEqual(delta);
+
+    const down = new PitchWheelEvent(0, 0, -0.5);
+    expect(Math.abs((down.semitones(range) as number) - -6)).toBeLessThanOrEqual(delta);
+
+    const full = new PitchWheelEvent(0, 0, 1);
+    expect(Math.abs((full.semitones(range) as number) - range)).toBeLessThanOrEqual(delta);
+
+});
+
+test("Semitones getter throws for invalid bend range", () => {
+
+    const event = new PitchWheelEvent(0, 0);
+
+    expect(() => event.semitones(0)).toThrow(RangeError);
+    expect(() => event.semitones(-2)).toThrow(RangeError);
+
+});
+
+test("Semitones setter sets amount to achieve requested bend", () => {
+
+    const range = 2;
+    const delta = 0.00004 * range;
+    const event = new PitchWheelEvent(0, 0);
+
+    const returned = event.semitones(range, 1);
+
+    expect(returned).toBe(event);
+    expect(Math.abs((event.amount as number) - 0.5)).toBeLessThanOrEqual(delta);
+    expect(Math.abs((event.semitones(range) as number) - 1)).toBeLessThanOrEqual(delta);
+
+});
+
+test("Semitones setter round trips at range boundaries", () => {
+
+    const range = 24;
+    const delta = AMOUNT_BIAS * range;
+
+    const up = new PitchWheelEvent(0, 0);
+    up.semitones(range, range);
+    expect(Math.abs((up.semitones(range) as number) - range)).toBeLessThanOrEqual(delta);
+
+    const down = new PitchWheelEvent(0, 0);
+    down.semitones(range, -range);
+    expect(Math.abs((down.semitones(range) as number) - -range)).toBeLessThanOrEqual(delta);
+
+});
+
+test("Semitones setter throws when requested bend exceeds range", () => {
+
+    const event = new PitchWheelEvent(0, 0);
+
+    expect(() => event.semitones(2, 3)).toThrow(RangeError);
+    expect(() => event.semitones(2, -3)).toThrow(RangeError);
+
+});
+
+test("Semitones throws for invalid bend range with two arguments", () => {
+
+    const event = new PitchWheelEvent(0, 0);
+
+    expect(() => event.semitones(0, 1)).toThrow(RangeError);
+
+});
+
 test("Bend range factory produces expected fine data entry with cents", () => {
 
     const events = PitchBendRangeEventsFactory.create(0, 2, 50);
