@@ -1,4 +1,5 @@
 import Stream from "./Stream";
+import { assertIntegerBetween } from "../Assertions";
 
 export default class WriteStream extends Stream
 {
@@ -23,10 +24,9 @@ export default class WriteStream extends Stream
 
 	writeSignedByte(value: number)
 	{
-		if(value < -128 || value > 127)
-			throw new RangeError("Signed byte out of range");
-
 		const normalized = Number(value);
+
+		assertIntegerBetween(normalized, -128, 127, "Signed byte");
 
 		this.buffer[this.position] = normalized < 0 ? 0xFF + normalized : normalized;
 		this.position++;
@@ -70,11 +70,7 @@ export default class WriteStream extends Stream
 
 	seekTo(position: number): void
 	{
-		if(!Number.isInteger(position))
-			throw new TypeError("Position must be an integer");
-
-		if(position < 0 || position > this.buffer.length)
-			throw new RangeError("Cannot seek to 0x" + position.toString(16));
+		assertIntegerBetween(position, 0, this.buffer.length, "Position");
 		
 		this.position = position;
 	}

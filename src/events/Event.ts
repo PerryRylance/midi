@@ -3,6 +3,7 @@ import { StatusBytes } from "../streams/StatusBytes";
 import WriteStream from "../streams/WriteStream";
 import { CallableAccessor, createCallableAccessor } from "../CallableProperty";
 import Probeable from "../Probeable";
+import { assertIntegerBetween } from "../Assertions";
 
 export enum EventType {
 	CONTROL = 0,
@@ -53,11 +54,11 @@ export default abstract class Event extends Probeable
 
 	protected assertPositiveInteger(value: number): void
 	{
-		if(value < 0)
-			throw new RangeError("Value cannot be negative");
-		
 		if(!Number.isInteger(value))
 			throw new TypeError("Value must be an integer");
+
+		if(value < 0)
+			throw new RangeError("Value cannot be negative");
 	}
 
 	protected assertValidDelta(value: number): void
@@ -67,15 +68,12 @@ export default abstract class Event extends Probeable
 
 	protected assertValidChannel(channel: number): void
 	{
-		this.assertUnsignedAndBelow(channel, 0xF);
+		assertIntegerBetween(channel, 0, 0xF, "Channel");
 	}
 
 	protected assertUnsignedAndBelow(value: number, max: number)
 	{
-		this.assertPositiveInteger(value);
-
-		if(value > max)
-			throw new RangeError("Value too large");
+		assertIntegerBetween(value, 0, max);
 	}
 
 	protected assertNonZero(value: number)

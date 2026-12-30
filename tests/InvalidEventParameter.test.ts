@@ -15,6 +15,7 @@ import NoteOffEvent from "../src/events/control/NoteOffEvent";
 import ControllerEvent from "../src/events/control/ControllerEvent";
 import ProgramChangeEvent from "../src/events/control/ProgramChangeEvent";
 import PitchWheelEvent from "../src/events/control/PitchWheelEvent";
+import SetTempoEvent from "../src/events/meta/SetTempoEvent";
 
 const TEXT_EVENT_CLASSES = [
 	TextEvent,
@@ -293,4 +294,45 @@ test("Pitch wheel cannot have amount more than positive one", () => {
 
 });
 
-// TODO: Probably need to test for NaN
+test("Key signature cannot have non-integer sharps / flats", () => {
+
+	expect(() => {
+
+		const event = new KeySignatureEvent();
+		event.accidentals = 1.5;
+
+	})
+		.toThrow(TypeError);
+
+});
+
+test("Set tempo cannot have negative or NaN bpm", () => {
+
+	expect(() => {
+
+		const event = new SetTempoEvent();
+		event.bpm = -120;
+
+	})
+		.toThrow(RangeError);
+
+	expect(() => {
+
+		const event = new SetTempoEvent();
+		event.bpm = NaN;
+
+	})
+		.toThrow(TypeError);
+
+});
+
+test("NaN event parameters throw TypeError", () => {
+
+	const note = new NoteOnEvent();
+
+	expect(() => note.delta = NaN).toThrow(TypeError);
+	expect(() => note.channel = NaN).toThrow(TypeError);
+	expect(() => note.key = NaN).toThrow(TypeError);
+	expect(() => note.velocity = NaN).toThrow(TypeError);
+
+});

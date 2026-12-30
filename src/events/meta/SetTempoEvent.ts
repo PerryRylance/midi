@@ -2,6 +2,7 @@ import MetaEvent, { MetaEventType } from "./MetaEvent";
 import ReadStream from "../../streams/ReadStream";
 import WriteStream from "../../streams/WriteStream";
 import { CallableAccessor, createCallableAccessor } from "../../CallableProperty";
+import { assertIntegerBetween } from "../../Assertions";
 
 
 const MICROSECONDS_PER_MINUTE = 60000000.0;
@@ -20,10 +21,7 @@ export default class SetTempoEvent extends MetaEvent
 	{
 		const mspqn = Math.round(MICROSECONDS_PER_MINUTE / value);
 
-		this.assertNonZero(mspqn);
-
-		if(mspqn > 0xFFFFFF)
-			throw new RangeError("Microseconds-per-quarter-note exceeds maximum");
+		assertIntegerBetween(mspqn, 1, 0xFFFFFF, "Microseconds-per-quarter-note");
 
 		this.mspqn = mspqn;
 	}

@@ -101,3 +101,24 @@ test("Writes Data URL", () => {
 	expect(dataUrl).toBe("data:audio/midi;base64,/u2+7w==");
 
 });
+
+test("Rejects out of range or non-integer signed byte", () => {
+
+	const stream = new WriteStream();
+
+	expect(() => stream.writeSignedByte(-129)).toThrow(RangeError);
+	expect(() => stream.writeSignedByte(128)).toThrow(RangeError);
+	expect(() => stream.writeSignedByte(1.5)).toThrow(TypeError);
+
+});
+
+test("Rejects out of range or non-integer seek position", () => {
+
+	const stream = new WriteStream();
+	stream.writeByte(0x01);
+
+	expect(() => stream.seekTo(-1)).toThrow(RangeError);
+	expect(() => stream.seekTo(2)).toThrow(RangeError);
+	expect(() => stream.seekTo(0.5)).toThrow(TypeError);
+
+});
