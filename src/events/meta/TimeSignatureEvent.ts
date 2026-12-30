@@ -2,6 +2,7 @@ import MetaEvent, { MetaEventType } from "./MetaEvent";
 import ReadStream from "../../streams/ReadStream";
 import WriteStream from "../../streams/WriteStream";
 import { CallableAccessor, createCallableAccessor } from "../../CallableProperty";
+import { assertIntegerBetween } from "../../Assertions";
 
 export default class TimeSignatureEvent extends MetaEvent
 {
@@ -22,8 +23,7 @@ export default class TimeSignatureEvent extends MetaEvent
 
 	set numerator(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0xFF);
-		this.assertNonZero(value);
+		assertIntegerBetween(value, 1, 0xFF, "Numerator");
 
 		this._numerator = value;
 	}
@@ -51,8 +51,7 @@ export default class TimeSignatureEvent extends MetaEvent
 	// TODO: Not too sure about this. Check spec for valid values
 	set ticksPerMetronomeClick(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0xFF);
-		this.assertNonZero(value);
+		assertIntegerBetween(value, 1, 0xFF, "Ticks per metronome click");
 
 		this._ticksPerMetronomeClick = value;
 	}
@@ -65,8 +64,7 @@ export default class TimeSignatureEvent extends MetaEvent
 	// TODO: Not too sure about this. Check spec for valid values
 	set num32ndNotesPerBeat(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0xFF);
-		this.assertNonZero(value);
+		assertIntegerBetween(value, 1, 0xFF, "32nd notes per beat");
 
 		this._num32ndNotesPerBeat = value;
 	}

@@ -2,6 +2,7 @@ import { StatusBytes } from "../../streams/StatusBytes";
 import WriteStream from "../../streams/WriteStream";
 import Event, { EventType } from "../Event";
 import { CallableAccessor, createCallableAccessor } from "../../CallableProperty";
+import { assertIntegerBetween } from "../../Assertions";
 
 export enum ControlEventType {
 	NOTE_OFF			= 0x80,
@@ -67,13 +68,11 @@ export default abstract class ControlEvent extends Event
 
 	protected assertValidKey(value: number)
 	{
-		this.assertPositiveInteger(value);
-		this.assertUnsignedAndBelow(value, 0x7F);
+		assertIntegerBetween(value, 0, 0x7F, "Key");
 	}
 
 	protected assertValidVelocityLike(value: number)
 	{
-		this.assertPositiveInteger(value);
-		this.assertUnsignedAndBelow(value, 0x7F);
+		assertIntegerBetween(value, 0, 0x7F);
 	}
 }

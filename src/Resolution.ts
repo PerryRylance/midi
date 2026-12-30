@@ -2,6 +2,7 @@ import ReadStream from "./streams/ReadStream";
 import WriteStream from "./streams/WriteStream";
 
 import { FrameRate } from "./FrameRate";
+import { assertIntegerBetween } from "./Assertions";
 
 export enum ResolutionUnits {
 	PPQ = "ppq",
@@ -47,14 +48,7 @@ export default class Resolution
 
 	set ticksPerQuarterNote(value: number)
 	{
-		if(value < 1)
-			throw new RangeError("PPQ must be non-zero");
-
-		if((value & 0x8000) === 0x8000)
-			throw new RangeError("PPQ cannot exceed 0x8000 (32,768)");
-
-		if(!Number.isInteger(value))
-			throw new TypeError("PPQ must be an integer");
+		assertIntegerBetween(value, 1, 0x7FFF, "PPQ");
 
 		this.value = value;
 	}
@@ -96,14 +90,7 @@ export default class Resolution
 		if(!(framesPerSecond in FrameRate))
 			throw new RangeError("Invalid frame rate");
 
-		if(ticksPerFrame < 1)
-			throw new RangeError("Ticks per frame must be non-zero");
-
-		if(ticksPerFrame > 0xFF)
-			throw new RangeError("Ticks per frame cannot exceed 0xFF (255)");
-
-		if(!Number.isInteger(ticksPerFrame))
-			throw new TypeError("Ticks per frame must be an integer");
+		assertIntegerBetween(ticksPerFrame, 1, 0xFF, "Ticks per frame");
 
 		this.value = 0x8000 | (0x7F00 & (framesPerSecond << 8)) | ticksPerFrame;
 	}

@@ -3,6 +3,7 @@ import { StatusBytes } from "../../streams/StatusBytes";
 import WriteStream from "../../streams/WriteStream";
 import ControlEvent, { ControlEventType } from "./ControlEvent";
 import { CallableAccessor, createCallableAccessor } from "../../CallableProperty";
+import { assertIntegerBetween } from "../../Assertions";
 
 export enum NamedControllerType
 {
@@ -113,7 +114,7 @@ export default class ControllerEvent<
 
 	private assertValidControllerValue(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0x7F);
+		assertIntegerBetween(value, 0, 0x7F, "Controller value");
 	}
 
 	get controller(): CallableAccessor<ControllerType, this>

@@ -30,6 +30,11 @@ test("PPQ cannot be greater than 0x7FFF", () => {
 	})
 		.toThrow(RangeError);
 
+	expect(() => {
+		resolution.ticksPerQuarterNote = 0x10000;
+	})
+		.toThrow(RangeError);
+
 });
 
 test("PPQ cannot be floating point", () => {

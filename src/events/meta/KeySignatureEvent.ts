@@ -3,6 +3,7 @@ import WriteStream from "../../streams/WriteStream";
 
 import MetaEvent, { MetaEventType } from "./MetaEvent";
 import { CallableAccessor, createCallableAccessor } from "../../CallableProperty";
+import { assertIntegerBetween } from "../../Assertions";
 
 export enum Quality
 {
@@ -57,8 +58,7 @@ export default class KeySignatureEvent extends MetaEvent
 
 	set accidentals(value: number)
 	{
-		if(value < -7 || value > 7)
-			throw new RangeError("Key signature accidentals out of range");
+		assertIntegerBetween(value, -7, 7, "Key signature accidentals");
 		
 		this._accidentals = value;
 	}
