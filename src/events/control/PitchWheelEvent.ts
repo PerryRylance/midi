@@ -58,15 +58,15 @@ export default class PitchWheelEvent extends ControlEvent
 		return ControlEventType.PITCH_WHEEL;
 	}
 
-	// TODO: Test this out please, do we need remapping eg for exponent
+	// NB: The 14-bit range is lopsided about centre (0x2000) - there are 0x2000 steps below it
+	// and only 0x1FFF above, so each side is scaled by its own size to give exactly -1, 0 and +1
 	get amount(): CallableAccessor<number, this>
 	{
 		return this._amountAccessor ??= createCallableAccessor(this, () => {
 
-			if(this._value <= 0x2000)
-				return -1 + 2 * ((1 + this._value) / 0x3FFF);
+			const offset = this._value - 0x2000;
 
-			return -1 + 2 * (this._value / 0x3FFF);
+			return offset <= 0 ? offset / 0x2000 : offset / 0x1FFF;
 
 		}, value => { this.amount = value; });
 	}
@@ -76,10 +76,7 @@ export default class PitchWheelEvent extends ControlEvent
 		if(floating < -1 || floating > 1)
 			throw new RangeError("Expected value within -1 to +1");
 		
-		if(floating > 0)
-			this.value = 0x2000 + (Math.round(floating * 0x2000) - 1);
-		else
-			this.value = Math.round((floating + 1) * 0x2000);
+		this.value = 0x2000 + Math.round(floating * (floating <= 0 ? 0x2000 : 0x1FFF));
 	}
 
 	semitones(range: number, amount?: number): this | number

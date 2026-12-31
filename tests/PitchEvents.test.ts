@@ -2,14 +2,18 @@ import { ControllerEvent, PitchWheelEvent } from "../src";
 import { NamedControllerType } from "../src/events/control/ControllerEvent";
 import PitchBendRangeEventsFactory from "../src/events/factories/PitchBendRangeEventsFactory";
 
+// NB: `amount` is quantised to 14 bits, so an arbitrary amount is only stored to within half a
+// raw step. The coarser side is above centre (0x1FFF steps), one whole step is used as tolerance.
+// Semitone comparisons derived from it need that tolerance scaled by the range.
+const AMOUNT_STEP = 1 / 0x1FFF;
+
 test("Can set wheel amount in constructor", () => {
 
     const expected = 0.5;
     const event = new PitchWheelEvent(0, 0, expected);
     const actual = event.amount;
-    const delta = 0.00004;
 
-    expect(Math.abs(actual - expected)).toBeLessThanOrEqual(delta);
+    expect(Math.abs(actual - expected)).toBeLessThanOrEqual(AMOUNT_STEP);
 
 });
 
@@ -61,17 +65,13 @@ test("Bend range factory produces expected coarse data entry with only semitones
 
 });
 
-// NB: `amount` is only exactly invertible for positive values (see PitchWheelEvent.amount) -
-// for zero/negative values its 14-bit encoding has a fixed bias of up to 3/0x3FFF, so
-// semitone comparisons derived from it need a tolerance of that bias scaled by the range.
-const AMOUNT_BIAS = 3 / 0x3FFF;
 
 test("Semitones getter returns zero for centered wheel", () => {
 
     const range = 2;
     const event = new PitchWheelEvent(0, 0);
 
-    expect(Math.abs(event.semitones(range) as number)).toBeLessThanOrEqual(AMOUNT_BIAS * range);
+    expect(event.semitones(range)).toBe(0);
 
 });
 
@@ -103,7 +103,7 @@ test("Semitones getter throws for invalid bend range", () => {
 test("Semitones setter sets amount to achieve requested bend", () => {
 
     const range = 2;
-    const delta = 0.00004 * range;
+    const delta = AMOUNT_STEP * range;
     const event = new PitchWheelEvent(0, 0);
 
     const returned = event.semitones(range, 1);
@@ -117,7 +117,7 @@ test("Semitones setter sets amount to achieve requested bend", () => {
 test("Semitones setter round trips at range boundaries", () => {
 
     const range = 24;
-    const delta = AMOUNT_BIAS * range;
+    const delta = AMOUNT_STEP * range;
 
     const up = new PitchWheelEvent(0, 0);
     up.semitones(range, range);
@@ -162,5 +162,72 @@ test("Bend range factory produces expected fine data entry with cents", () => {
     expect(fine).toBeInstanceOf(ControllerEvent);
     expect(fine.controller).toEqualValue(NamedControllerType.DATA_ENTRY_FINE);
     expect(fine.value).toEqualValue(50);
+
+});
+
+test("Wheel amount scales raw value as expected", () => {
+
+    const cases: [number, number][] = [
+        [0x0000, -1],
+        [0x1000, -0.5],
+        [0x1FFF, -1 / 0x2000],
+        [0x2000, 0],
+        [0x2001, 1 / 0x1FFF],
+        [0x3FFF, 1]
+    ];
+
+    for(const [value, expected] of cases)
+    {
+        const event = new PitchWheelEvent();
+        event.value = value;
+
+        expect(Number(event.amount)).toBeCloseTo(expected, 10);
+    }
+
+});
+
+test("Wheel amount is written as expected raw value", () => {
+
+    const cases: [number, number][] = [
+        [-1, 0x0000],
+        [-0.5, 0x1000],
+        [-1 / 0x2000, 0x1FFF],
+        [0, 0x2000],
+        [1 / 0x1FFF, 0x2001],
+        [1, 0x3FFF]
+    ];
+
+    for(const [amount, expected] of cases)
+    {
+        const event = new PitchWheelEvent();
+        event.amount = amount;
+
+        expect(Number(event.value)).toBe(expected);
+    }
+
+});
+
+test("Wheel amount round trips for every raw value", () => {
+
+    let previous = -Infinity;
+
+    for(let value = 0x0000; value <= 0x3FFF; value++)
+    {
+        const source = new PitchWheelEvent();
+        source.value = value;
+
+        const amount = Number(source.amount);
+
+        // NB: Strictly increasing, with sign matching the side of centre
+        expect(amount).toBeGreaterThan(previous);
+        expect(Math.sign(amount)).toBe(Math.sign(value - 0x2000));
+
+        const target = new PitchWheelEvent();
+        target.amount = amount;
+
+        expect(Number(target.value)).toBe(value);
+
+        previous = amount;
+    }
 
 });
