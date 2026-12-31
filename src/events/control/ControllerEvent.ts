@@ -113,7 +113,7 @@ export default class ControllerEvent<
 
 	private assertValidControllerValue(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0x7F);
+		this.assertUnsignedAndEqualOrBelow(value, 0x7F);
 	}
 
 	get controller(): CallableAccessor<ControllerType, this>

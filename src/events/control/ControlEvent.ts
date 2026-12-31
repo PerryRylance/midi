@@ -68,12 +68,12 @@ export default abstract class ControlEvent extends Event
 	protected assertValidKey(value: number)
 	{
 		this.assertPositiveInteger(value);
-		this.assertUnsignedAndBelow(value, 0x7F);
+		this.assertUnsignedAndEqualOrBelow(value, 0x7F);
 	}
 
 	protected assertValidVelocityLike(value: number)
 	{
 		this.assertPositiveInteger(value);
-		this.assertUnsignedAndBelow(value, 0x7F);
+		this.assertUnsignedAndEqualOrBelow(value, 0x7F);
 	}
 }

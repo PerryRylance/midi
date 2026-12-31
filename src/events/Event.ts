@@ -67,10 +67,18 @@ export default abstract class Event extends Probeable
 
 	protected assertValidChannel(channel: number): void
 	{
-		this.assertUnsignedAndBelow(channel, 0xF);
+		this.assertUnsignedAndEqualOrBelow(channel, 0xF);
 	}
 
 	protected assertUnsignedAndBelow(value: number, max: number)
+	{
+		this.assertPositiveInteger(value);
+
+		if(value >= max)
+			throw new RangeError("Value too large");
+	}
+
+	protected assertUnsignedAndEqualOrBelow(value: number, max: number)
 	{
 		this.assertPositiveInteger(value);
 
@@ -86,21 +94,21 @@ export default abstract class Event extends Probeable
 
 	protected assertValidByte(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0xFF);
+		this.assertUnsignedAndEqualOrBelow(value, 0xFF);
 	}
 
 	protected assertValidShort(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0xFFFF);
+		this.assertUnsignedAndEqualOrBelow(value, 0xFFFF);
 	}
 
 	protected assertValidUint(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0xFFFFFFFF);
+		this.assertUnsignedAndEqualOrBelow(value, 0xFFFFFFFF);
 	}
 
 	protected assertValidVlv(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0x0FFFFFFF);
+		this.assertUnsignedAndEqualOrBelow(value, 0x0FFFFFFF);
 	}
 }

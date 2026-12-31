@@ -22,7 +22,7 @@ export default class TimeSignatureEvent extends MetaEvent
 
 	set numerator(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0xFF);
+		this.assertUnsignedAndEqualOrBelow(value, 0xFF);
 		this.assertNonZero(value);
 
 		this._numerator = value;
@@ -51,7 +51,7 @@ export default class TimeSignatureEvent extends MetaEvent
 	// TODO: Not too sure about this. Check spec for valid values
 	set ticksPerMetronomeClick(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0xFF);
+		this.assertUnsignedAndEqualOrBelow(value, 0xFF);
 		this.assertNonZero(value);
 
 		this._ticksPerMetronomeClick = value;
@@ -65,7 +65,7 @@ export default class TimeSignatureEvent extends MetaEvent
 	// TODO: Not too sure about this. Check spec for valid values
 	set num32ndNotesPerBeat(value: number)
 	{
-		this.assertUnsignedAndBelow(value, 0xFF);
+		this.assertUnsignedAndEqualOrBelow(value, 0xFF);
 		this.assertNonZero(value);
 
 		this._num32ndNotesPerBeat = value;
