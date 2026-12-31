@@ -38,6 +38,13 @@ If you need to disable this behaviour, you can pass `{ autoEndOfTrackEvents: fal
 
 ## Version overview
 
+### 1.3.*
+A bug was discovered in `assertUnsignedAndBelow` where this would not throw on values equal to the threshold. In other words, the name reads as being exclusive, but the check was inclusive.
+
+This is fixed in 1.3.0 and internally we now call `assertUnsignedAndEqualOrBelow`. This should not effect projects consuming the public parts of the API, but may break projects that extend this libraries classes, or call the protected assertions themselves.
+
+Projects that break should either call `assertUnsignedAndEqualOrBelow` instead, or, change their expectations.
+
 ### 1.2.*
 A new fluent API has been added to allow easier composition with less boilerplate. Full compatibility with earlier versions is maintained.
 
