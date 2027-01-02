@@ -1,22 +1,47 @@
 import Stream from "./Stream";
 
+// NB: The buffer starts at this size and grows by this much each time it fills. 64 KiB holds
+// most MIDI files outright, and keeps the copying negligible for files of several megabytes.
+const CHUNK_SIZE = 64 * 1024;
+
 export default class WriteStream extends Stream
 {
-	private buffer: number[];
+	private buffer: Uint8Array;
+	private length: number = 0;
 
 	constructor()
 	{
 		super();
 
-		this.buffer = [];
+		this.buffer = new Uint8Array(CHUNK_SIZE);
+	}
+
+	// NB: Makes room for a write of the given number of bytes at the current position, growing
+	// the backing buffer by a fixed chunk when it is full.
+	private reserve(bytes: number)
+	{
+		const end = this.position + bytes;
+
+		if(end > this.buffer.length)
+		{
+			const grown = new Uint8Array(Math.max(end, this.buffer.length + CHUNK_SIZE));
+
+			grown.set(this.buffer.subarray(0, this.length));
+
+			this.buffer = grown;
+		}
+
+		if(end > this.length)
+			this.length = end;
 	}
 
 	writeByte(value: number)
 	{
+		this.reserve(1);
+
 		// NB: Number(value) rather than a bare assignment - value may be a callable/coercible
-		// accessor (e.g. event.channel) rather than a true number primitive. Bitwise/arithmetic
-		// ops elsewhere coerce implicitly, but a plain assignment into this.buffer (a plain
-		// number[], not a typed array) does not, so we coerce explicitly at this choke point.
+		// accessor (e.g. event.channel) rather than a true number primitive, so we coerce
+		// explicitly at this choke point.
 		this.buffer[this.position] = Number(value);
 		this.position++;
 	}
@@ -28,12 +53,16 @@ export default class WriteStream extends Stream
 
 		const normalized = Number(value);
 
+		this.reserve(1);
+
 		this.buffer[this.position] = normalized < 0 ? 0xFF + normalized : normalized;
 		this.position++;
 	}
 
 	writeShort(value: number)
 	{
+		this.reserve(2);
+
 		this.buffer[this.position] = (value & 0xFF00) >> 8;
 		this.buffer[this.position + 1] = (value & 0xFF);
 		this.position += 2;
@@ -41,6 +70,8 @@ export default class WriteStream extends Stream
 
 	writeUint(value: number)
 	{
+		this.reserve(4);
+
 		this.buffer[this.position] = (value & 0xFF000000) >> 24;
 		this.buffer[this.position + 1] = (value & 0xFF0000) >> 16;
 		this.buffer[this.position + 2] = (value & 0xFF00) >> 8;
@@ -73,7 +104,7 @@ export default class WriteStream extends Stream
 		if(!Number.isInteger(position))
 			throw new TypeError("Position must be an integer");
 
-		if(position < 0 || position > this.buffer.length)
+		if(position < 0 || position > this.length)
 			throw new RangeError("Cannot seek to 0x" + position.toString(16));
 		
 		this.position = position;
@@ -81,13 +112,11 @@ export default class WriteStream extends Stream
 
 	toArrayBuffer(): ArrayBuffer
 	{
-		const buffer = new ArrayBuffer(this.buffer.length);
-		const dataView = new DataView(buffer);
-		const length = this.buffer.length;
+		// NB: Copies, so the result is exactly the written length and independent of this stream
+		const buffer = new ArrayBuffer(this.length);
 
-		for(let i = 0; i < length; i++)
-			dataView.setUint8(i, this.buffer[i]);
-		
+		new Uint8Array(buffer).set(this.buffer.subarray(0, this.length));
+
 		return buffer;
 	}
 

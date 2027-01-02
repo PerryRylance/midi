@@ -84,9 +84,12 @@ export default class Track extends Probeable
 
 		const status: StatusBytes = [0, 0];
 
-		for(let i = 0; i < this.events.length; i++)
+		// NB: Iterate a plain copy - indexing this.events goes through the callable array's Proxy on every access, which is slow on large tracks
+		const events = this.events.slice();
+
+		for(let i = 0; i < events.length; i++)
 		{
-			const event = this.events[i];
+			const event = events[i];
 
 			validator.validateEvent(event, i);
 
@@ -112,7 +115,8 @@ export default class Track extends Probeable
 
 	fixEndOfTrack(): this
 	{
-		const events = this.events;
+		// NB: Iterate a plain copy - indexing this.events goes through the callable array's Proxy on every access, which is slow on large tracks
+		const events = this.events.slice();
 		let accumulatedDelta = 0;
 
 		// NB: First, pass the delta of any stray end of track events on to the next non-end of track event

@@ -20,10 +20,20 @@ export function createCallableArray<T, TOwner = unknown, A extends T[] = T[]>(ow
         apply(_target, _thisArg, args: unknown[])
         {
             const [value] = args as [T[] | (() => T[])];
-            const resolved = typeof value === "function" ? (value as () => T[])() : value;
+            // NB: Another callable array is itself typeof "function", treat it as the array it is
+            const isGetter = typeof value === "function" && !backingSetters.has(value);
+            const resolved = isGetter ? (value as () => T[])() : value as T[];
 
-            backing.length = 0;
-            backing.push(...resolved);
+            // NB: Don't push(...resolved) here - spreading passes every element as a call argument,
+            // which overflows the stack on large arrays (~125k+ elements). Sizing once and assigning
+            // by index has no such limit, is much faster than repeated push, and is a harmless
+            // no-op if the array is passed back into itself.
+            const length = resolved.length;
+
+            backing.length = length;
+
+            for(let i = 0; i < length; i++)
+                backing[i] = resolved[i];
 
             return owner;
         },

@@ -49,3 +49,19 @@ test("Calling the callable array with a function writes the function's return va
     expect(Array.from(host.items)).toEqual(["my", "cool", "test"]);
 
 });
+
+test("Calling the callable array with another callable array copies its contents", () => {
+
+    const source = new CallableArrayTestHost();
+    const host = new CallableArrayTestHost();
+
+    source.items(["my", "cool", "test"]);
+    host.items(source.items);
+
+    expect(Array.from(host.items)).toEqual(["my", "cool", "test"]);
+
+    host.items(host.items);
+
+    expect(Array.from(host.items)).toEqual(["my", "cool", "test"]);
+
+});
