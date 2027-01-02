@@ -13,13 +13,11 @@ export enum Quality
 export default class KeySignatureEvent extends MetaEvent
 {
 	private _accidentals: number = 0;
-	private _accidentalsAccessor?: CallableAccessor<number, this>;
 	private _quality: Quality = Quality.MAJOR;
-	private _qualityAccessor?: CallableAccessor<Quality, this>;
 
 	get quality(): CallableAccessor<Quality, this>
 	{
-		return this._qualityAccessor ??= createCallableAccessor(this, () => this._quality, value => { this.quality = value; });
+		return createCallableAccessor(this, () => this._quality, value => { this.quality = value; });
 	}
 
 	set quality(value: Quality)
@@ -52,7 +50,7 @@ export default class KeySignatureEvent extends MetaEvent
 
 	get accidentals(): CallableAccessor<number, this>
 	{
-		return this._accidentalsAccessor ??= createCallableAccessor(this, () => this._accidentals, value => { this.accidentals = value; });
+		return createCallableAccessor(this, () => this._accidentals, value => { this.accidentals = value; });
 	}
 
 	set accidentals(value: number)

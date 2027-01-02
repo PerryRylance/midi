@@ -7,11 +7,10 @@ import { CallableAccessor, createCallableAccessor } from "../../CallableProperty
 export default class ChannelPrefixEvent extends MetaEvent
 {
 	private _channel: number = 0;
-	private _channelAccessor?: CallableAccessor<number, this>;
 
 	get channel(): CallableAccessor<number, this>
 	{
-		return this._channelAccessor ??= createCallableAccessor(this, () => this._channel, value => { this.channel = value; });
+		return createCallableAccessor(this, () => this._channel, value => { this.channel = value; });
 	}
 
 	set channel(value: number)

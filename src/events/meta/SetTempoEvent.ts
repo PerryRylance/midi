@@ -9,11 +9,10 @@ const MICROSECONDS_PER_MINUTE = 60000000.0;
 export default class SetTempoEvent extends MetaEvent
 {
 	private mspqn: number = 120 * MICROSECONDS_PER_MINUTE;
-	private _bpmAccessor?: CallableAccessor<number, this>;
 
 	get bpm(): CallableAccessor<number, this>
 	{
-		return this._bpmAccessor ??= createCallableAccessor(this, () => MICROSECONDS_PER_MINUTE / this.mspqn, value => { this.bpm = value; });
+		return createCallableAccessor(this, () => MICROSECONDS_PER_MINUTE / this.mspqn, value => { this.bpm = value; });
 	}
 
 	set bpm(value: number)

@@ -7,11 +7,10 @@ import { CallableAccessor, createCallableAccessor } from "../../CallableProperty
 export default class ChannelAftertouchEvent extends ControlEvent
 {
 	private _pressure: number = 127;
-	private _pressureAccessor?: CallableAccessor<number, this>;
 
 	get pressure(): CallableAccessor<number, this>
 	{
-		return this._pressureAccessor ??= createCallableAccessor(this, () => this._pressure, value => { this.pressure = value; });
+		return createCallableAccessor(this, () => this._pressure, value => { this.pressure = value; });
 	}
 
 	set pressure(value: number)

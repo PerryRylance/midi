@@ -7,7 +7,6 @@ import { CallableAccessor, createCallableAccessor } from "../../CallableProperty
 export default class PortPrefixEvent extends MetaEvent
 {
 	private _port: number = 0;
-	private _portAccessor?: CallableAccessor<number, this>;
 
 	readBytes(stream: ReadStream): void
 	{
@@ -18,7 +17,7 @@ export default class PortPrefixEvent extends MetaEvent
 
 	get port(): CallableAccessor<number, this>
 	{
-		return this._portAccessor ??= createCallableAccessor(this, () => this._port, value => { this.port = value; });
+		return createCallableAccessor(this, () => this._port, value => { this.port = value; });
 	}
 
 	set port(value: number)

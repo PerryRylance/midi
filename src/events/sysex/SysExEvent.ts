@@ -14,12 +14,11 @@ type SysExManufacturer = DeviceManufacturer | UniversalDevices;
 export default class SysExEvent extends Event
 {
 	private _manufacturer: SysExManufacturer = DeviceManufacturer.AKAI;
-	private _manufacturerAccessor?: CallableAccessor<SysExManufacturer, this>;
 	bytes: Uint8Array = new Uint8Array(); // NB: Payload not including 0xF7 terminator
 
 	get manufacturer(): CallableAccessor<SysExManufacturer, this>
 	{
-		return this._manufacturerAccessor ??= createCallableAccessor(this, () => this._manufacturer, value => { this.manufacturer = value; });
+		return createCallableAccessor(this, () => this._manufacturer, value => { this.manufacturer = value; });
 	}
 
 	set manufacturer(value: SysExManufacturer)

@@ -7,11 +7,10 @@ import { CallableAccessor, createCallableAccessor } from "../../CallableProperty
 export default class SequenceNumberEvent extends MetaEvent
 {
 	private _number: number = 0;
-	private _numberAccessor?: CallableAccessor<number, this>;
 
 	get number(): CallableAccessor<number, this>
 	{
-		return this._numberAccessor ??= createCallableAccessor(this, () => this._number, value => { this.number = value; });
+		return createCallableAccessor(this, () => this._number, value => { this.number = value; });
 	}
 
 	set number(value: number)

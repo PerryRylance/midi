@@ -7,11 +7,10 @@ import { CallableAccessor, createCallableStringAccessor } from "../../CallablePr
 export default class TextEvent extends MetaEvent
 {
 	private _text: string = "";
-	private _textAccessor?: CallableAccessor<string, this>;
 
 	get text(): CallableAccessor<string, this>
 	{
-		return this._textAccessor ??= createCallableStringAccessor(this, () => this._text, value => { this.text = value; });
+		return createCallableStringAccessor(this, () => this._text, value => { this.text = value; });
 	}
 
 	set text(value: string)

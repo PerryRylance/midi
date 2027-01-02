@@ -13,7 +13,6 @@ export enum EventType {
 export default abstract class Event extends Probeable
 {
 	private _delta: number = 0;
-	private _deltaAccessor?: CallableAccessor<number, this>;
 
 	constructor(delta: number = 0)
 	{
@@ -28,11 +27,13 @@ export default abstract class Event extends Probeable
 	// NB: delta remains a real get/set accessor for compatibility (plain reads coerce via
 	// valueOf/Symbol.toPrimitive, e.g. in arithmetic; `event.delta = x` still works exactly
 	// as before via the setter below). It's also callable - event.delta(321) sets delta and
-	// returns the event for chaining. The callable is memoized per instance so it's created
-	// at most once per event, not once per access.
+	// returns the event for chaining. The callable is created on each access and deliberately
+	// not stored on the event: keeping one per accessor costs roughly 320 bytes each for the
+	// life of the event, which dominates memory on large tracks, whereas a fresh one is
+	// short-lived and cheap.
 	get delta(): CallableAccessor<number, this>
 	{
-		return this._deltaAccessor ??= createCallableAccessor(this, () => this._delta, value => { this.delta = value; });
+		return createCallableAccessor(this, () => this._delta, value => { this.delta = value; });
 	}
 
 	set delta(value: number)

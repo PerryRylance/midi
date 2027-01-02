@@ -8,8 +8,6 @@ import { CallableAccessor, createCallableAccessor } from "../../CallableProperty
 export default class PitchWheelEvent extends ControlEvent
 {
 	private _value: number = 0x2000; // NB: Value as a 14-bit number. Signed, but without any sign bit. This value is zero.
-	private _valueAccessor?: CallableAccessor<number, this>;
-	private _amountAccessor?: CallableAccessor<number, this>;
 
 	constructor(delta?: number, channel?: number, amount: number = 0.0)
 	{
@@ -20,7 +18,7 @@ export default class PitchWheelEvent extends ControlEvent
 
 	get value(): CallableAccessor<number, this>
 	{
-		return this._valueAccessor ??= createCallableAccessor(this, () => this._value, value => { this.value = value; });
+		return createCallableAccessor(this, () => this._value, value => { this.value = value; });
 	}
 
 	set value(value: number)
@@ -62,7 +60,7 @@ export default class PitchWheelEvent extends ControlEvent
 	// and only 0x1FFF above, so each side is scaled by its own size to give exactly -1, 0 and +1
 	get amount(): CallableAccessor<number, this>
 	{
-		return this._amountAccessor ??= createCallableAccessor(this, () => {
+		return createCallableAccessor(this, () => {
 
 			const offset = this._value - 0x2000;
 

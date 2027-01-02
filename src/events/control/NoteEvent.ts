@@ -8,8 +8,6 @@ export default abstract class NoteEvent extends ControlEvent
 {
 	private _key: number = 60;
 	private _velocity: number = 127;
-	private _keyAccessor?: CallableAccessor<number, this>;
-	private _velocityAccessor?: CallableAccessor<number, this>;
 
 	constructor(delta?: number, channel?: number, key: number = 60, velocity: number = 127)
 	{
@@ -21,7 +19,7 @@ export default abstract class NoteEvent extends ControlEvent
 
 	get key(): CallableAccessor<number, this>
 	{
-		return this._keyAccessor ??= createCallableAccessor(this, () => this._key, value => { this.key = value; });
+		return createCallableAccessor(this, () => this._key, value => { this.key = value; });
 	}
 
 	set key(value: number)
@@ -33,7 +31,7 @@ export default abstract class NoteEvent extends ControlEvent
 
 	get velocity(): CallableAccessor<number, this>
 	{
-		return this._velocityAccessor ??= createCallableAccessor(this, () => this._velocity, value => { this.velocity = value; });
+		return createCallableAccessor(this, () => this._velocity, value => { this.velocity = value; });
 	}
 
 	set velocity(value: number)

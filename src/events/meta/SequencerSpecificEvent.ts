@@ -7,12 +7,11 @@ import { CallableAccessor, createCallableAccessor } from "../../CallableProperty
 export default class SequencerSpecificEvent extends MetaEvent
 {
 	private _manufacturer: DeviceManufacturer = DeviceManufacturer.AKAI;
-	private _manufacturerAccessor?: CallableAccessor<DeviceManufacturer, this>;
 	bytes: Uint8Array = new Uint8Array();
 
 	get manufacturer(): CallableAccessor<DeviceManufacturer, this>
 	{
-		return this._manufacturerAccessor ??= createCallableAccessor(this, () => this._manufacturer, value => { this.manufacturer = value; });
+		return createCallableAccessor(this, () => this._manufacturer, value => { this.manufacturer = value; });
 	}
 
 	set manufacturer(value: DeviceManufacturer)

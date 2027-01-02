@@ -98,8 +98,6 @@ export default class ControllerEvent<
 {
 	private _controller: ControllerType = ControllerType.BANK_SELECT_COARSE;
 	private _value: number = 0;
-	private _controllerAccessor?: CallableAccessor<ControllerType, this>;
-	private _valueAccessor?: CallableAccessor<number, this>;
 
 	constructor(delta?: number, channel?: number, controller: C = ControllerType.BANK_SELECT_COARSE as C, value?: V)
 	{
@@ -118,7 +116,7 @@ export default class ControllerEvent<
 
 	get controller(): CallableAccessor<ControllerType, this>
 	{
-		return this._controllerAccessor ??= createCallableAccessor(this, () => this._controller, value => { this.controller = value; });
+		return createCallableAccessor(this, () => this._controller, value => { this.controller = value; });
 	}
 
 	set controller(value: ControllerType)
@@ -128,7 +126,7 @@ export default class ControllerEvent<
 
 	get value(): CallableAccessor<number, this>
 	{
-		return this._valueAccessor ??= createCallableAccessor(this, () => this._value, value => { this.value = value; });
+		return createCallableAccessor(this, () => this._value, value => { this.value = value; });
 	}
 
 	set value(value: number)

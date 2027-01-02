@@ -1,4 +1,4 @@
-import { TextEvent } from "../src";
+import { ControllerEvent, ControllerType, File, NoteOffEvent, NoteOnEvent, PitchWheelEvent, ProgramChangeEvent, TextEvent, Track } from "../src";
 
 test("delta getter and setter remain usable for compatibility", () => {
 
@@ -51,5 +51,41 @@ test("assertUnsignedAndEqualOrBelow is inclusive of max", () => {
 
     expect(() => event.equalOrBelow(3, 3)).not.toThrow();
     expect(() => event.equalOrBelow(4, 3)).toThrow(RangeError);
+
+});
+
+test("Reading and serializing events does not store anything on them", () => {
+
+	// NB: Callable accessors must be created per access, not kept on the event. Storing them
+	// costs over a kilobyte per event once read, which adds up quickly on large tracks.
+	const events = [
+		new ControllerEvent(1, 2, ControllerType.MODULATION_WHEEL_COARSE, 64),
+		new NoteOnEvent(1, 2, 60, 100),
+		new NoteOffEvent(1, 2, 60, 0),
+		new PitchWheelEvent(1, 2, 0.5),
+		new ProgramChangeEvent(1, 2),
+		new TextEvent()
+	];
+
+	const before = events.map(event => Reflect.ownKeys(event));
+
+	for(const event of events)
+	{
+		let prototype = Object.getPrototypeOf(event);
+
+		// NB: Read every getter the event has, including inherited ones
+		while(prototype && prototype !== Object.prototype)
+		{
+			for(const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(prototype)))
+				if(descriptor.get)
+					Number((event as unknown as Record<string, unknown>)[key]);
+
+			prototype = Object.getPrototypeOf(prototype);
+		}
+	}
+
+	new File().tracks([new Track().events(events)]).toArrayBuffer();
+
+	expect(events.map(event => Reflect.ownKeys(event))).toEqual(before);
 
 });

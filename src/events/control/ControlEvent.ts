@@ -22,7 +22,6 @@ export enum ControlEventType {
 export default abstract class ControlEvent extends Event
 {
 	private _channel: number = 0;
-	private _channelAccessor?: CallableAccessor<number, this>;
 
 	constructor(delta: number = 0, channel: number = 0)
 	{
@@ -35,7 +34,7 @@ export default abstract class ControlEvent extends Event
 
 	get channel(): CallableAccessor<number, this>
 	{
-		return this._channelAccessor ??= createCallableAccessor(this, () => this._channel, value => { this.channel = value; });
+		return createCallableAccessor(this, () => this._channel, value => { this.channel = value; });
 	}
 
 	set channel(value: number)

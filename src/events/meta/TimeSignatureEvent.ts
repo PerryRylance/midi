@@ -10,14 +10,10 @@ export default class TimeSignatureEvent extends MetaEvent
 	private _ticksPerMetronomeClick = 24;
 	private _num32ndNotesPerBeat = 8;
 
-	private _numeratorAccessor?: CallableAccessor<number, this>;
-	private _denominatorAccessor?: CallableAccessor<number, this>;
-	private _ticksPerMetronomeClickAccessor?: CallableAccessor<number, this>;
-	private _num32ndNotesPerBeatAccessor?: CallableAccessor<number, this>;
 
 	get numerator(): CallableAccessor<number, this>
 	{
-		return this._numeratorAccessor ??= createCallableAccessor(this, () => this._numerator, value => { this.numerator = value; });
+		return createCallableAccessor(this, () => this._numerator, value => { this.numerator = value; });
 	}
 
 	set numerator(value: number)
@@ -30,7 +26,7 @@ export default class TimeSignatureEvent extends MetaEvent
 
 	get denominator(): CallableAccessor<number, this>
 	{
-		return this._denominatorAccessor ??= createCallableAccessor(this, () => this._denominator, value => { this.denominator = value; });
+		return createCallableAccessor(this, () => this._denominator, value => { this.denominator = value; });
 	}
 
 	set denominator(value: number)
@@ -45,7 +41,7 @@ export default class TimeSignatureEvent extends MetaEvent
 
 	get ticksPerMetronomeClick(): CallableAccessor<number, this>
 	{
-		return this._ticksPerMetronomeClickAccessor ??= createCallableAccessor(this, () => this._ticksPerMetronomeClick, value => { this.ticksPerMetronomeClick = value; });
+		return createCallableAccessor(this, () => this._ticksPerMetronomeClick, value => { this.ticksPerMetronomeClick = value; });
 	}
 
 	// TODO: Not too sure about this. Check spec for valid values
@@ -59,7 +55,7 @@ export default class TimeSignatureEvent extends MetaEvent
 
 	get num32ndNotesPerBeat(): CallableAccessor<number, this>
 	{
-		return this._num32ndNotesPerBeatAccessor ??= createCallableAccessor(this, () => this._num32ndNotesPerBeat, value => { this.num32ndNotesPerBeat = value; });
+		return createCallableAccessor(this, () => this._num32ndNotesPerBeat, value => { this.num32ndNotesPerBeat = value; });
 	}
 	
 	// TODO: Not too sure about this. Check spec for valid values

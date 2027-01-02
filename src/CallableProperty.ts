@@ -46,10 +46,11 @@ export type CallableAccessor<T, TOwner> = T & {
 /**
  * Wraps an existing get/set pair in a callable+coercible accessor: calling it with an
  * argument sets the value via `set` and returns `owner` for chaining, calling it with no
- * arguments (or coercing it, e.g. in arithmetic) reads the value via `get`. Intended to be
- * memoized per instance by the caller (one per instance, not one per access), so an
- * existing accessor can grow a callable form without a Proxy and without giving up its
- * plain get/set for compatibility.
+ * arguments (or coercing it, e.g. in arithmetic) reads the value via `get`. This lets an
+ * existing accessor grow a callable form without a Proxy and without giving up its plain
+ * get/set for compatibility. Intended to be created on each access by the caller's getter
+ * and not stored on the instance - the accessor holds three closures, so keeping one per
+ * property per instance costs far more memory than the values it wraps.
  */
 export function createCallableAccessor<T, TOwner>(owner: TOwner, get: () => T, set: (value: T) => void): CallableAccessor<T, TOwner>
 {

@@ -139,11 +139,10 @@ export enum ProgramType
 export default class ProgramChangeEvent extends ControlEvent
 {
 	private _program: ProgramType = ProgramType.ACOUSTIC_GRAND_PIANO;
-	private _programAccessor?: CallableAccessor<ProgramType, this>;
 
 	get program(): CallableAccessor<ProgramType, this>
 	{
-		return this._programAccessor ??= createCallableAccessor(this, () => this._program, value => { this.program = value; });
+		return createCallableAccessor(this, () => this._program, value => { this.program = value; });
 	}
 
 	set program(value: ProgramType)
